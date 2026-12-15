@@ -17,7 +17,7 @@ You will use global Moran’s I to summarise the pattern across Nigeria. You wil
 Part I introduced `sf` and `tmap`. Install `spdep` for spatial weights and tests of spatial dependence, and `sp` for spatial data classes, if you have not already done so.
 
 ```{r, eval = FALSE}
-# Install these packages once
+# Install the packages using install.packages()
 install.packages("spdep")
 install.packages("sp")
 ```
@@ -55,18 +55,18 @@ Positive values of Moran’s I indicate that similar values tend to occur togeth
 Start by examining the LGA boundaries.
 
 ```{r show_areas_map1}
-# see spatial configuration of areas again
+# Review the spatial configuration of the areas.
 tm_shape(NGA_Spatial_Data) + tm_polygons(fill_alpha = 0.1, col_alpha = 0.4)
 ```
 
 Use `poly2nb()` to list each LGA’s neighbours. Under queen contiguity, polygons are neighbours if they share an edge or a corner.
 
 ```{r generate_adjacency_matrix}
-# create adjacency matrix
+# Create the adjacency matrix
 adjacency_matrix_lga <- poly2nb(NGA_Spatial_Data)
-# sanity checks - ensure all is in alignment
+# Check that the names are aligned
 names(adjacency_matrix_lga) <- NGA_Spatial_Data$LGAname
-# check first 10 neighbourhoods, and cross-check with map to examine it the neighbours are right!
+# Check the first ten neighbourhoods against the map.
 head(adjacency_matrix_lga, n = 10)
 ```
 
@@ -83,10 +83,10 @@ Test for positive spatial autocorrelation across all LGAs.
 moran.test(NGA_Spatial_Data$Mean_Pf_prevalence, lga_weights_list)
 ```
 
-Moran’s I is approximately **0.936**. To see how unusual this result is, randomly shuffle the prevalence estimates across the fixed polygons 1,000 times. Setting a seed makes the permutation test reproducible.
+Moran’s I is approximately **0.936**. To see how unusual this result is, randomly shuffle the prevalence estimates across the fixed polygons 1,000 times.
 
 ```{r global_moran_I_mc_test}
-set.seed(2026)
+# Run the Monte Carlo test with 1,000 permutations
 moran.mc(NGA_Spatial_Data$Mean_Pf_prevalence, lga_weights_list, nsim=1000)
 ```
 
@@ -111,14 +111,14 @@ Standardise the prevalence estimates by subtracting their mean and dividing by t
 
 ```{r scale_values}
 # rescale
-NGA_Spatial_Data$scale_prevalence <- as.numeric(scale(NGA_Spatial_Data$Mean_Pf_prevalence))
+NGA_Spatial_Data$scale_prevalence <- scale(NGA_Spatial_Data$Mean_Pf_prevalence)
 ```
 
 The spatial lag is the weighted mean of the standardised scores in neighbouring LGAs.
 
 ```{r scale_lagged_values}
 # create a spatial lag variable 
-NGA_Spatial_Data$scale_lag_prevalence <- lag.listw(lga_weights_list, NGA_Spatial_Data$scale_prevalence)
+NGA_Spatial_Data$scale_lag_prevlance <- lag.listw(lga_weights_list, NGA_Spatial_Data$scale_prevalence)
 ```
 
 The first letter describes the LGA and the second describes its neighbours. **HH** and **LL** indicate similar values. **HL** and **LH** indicate contrasting values.
@@ -127,10 +127,10 @@ The first letter describes the LGA and the second describes its neighbours. **HH
 # MAP 1: VERSION WITH FULL CLUSTER HH, HL, LH, LL DETAILS
 # classification without significance value
 NGA_Spatial_Data$ClusterID <- NA
-NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence > 0 & NGA_Spatial_Data$scale_lag_prevalence > 0] <- 1
-NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence > 0 & NGA_Spatial_Data$scale_lag_prevalence < 0] <- 2
-NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence < 0 & NGA_Spatial_Data$scale_lag_prevalence > 0] <- 3
-NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence < 0 & NGA_Spatial_Data$scale_lag_prevalence < 0] <- 4
+NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence > 0 & NGA_Spatial_Data$scale_lag_prevlance > 0] <- 1
+NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence > 0 & NGA_Spatial_Data$scale_lag_prevlance < 0] <- 2
+NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence < 0 & NGA_Spatial_Data$scale_lag_prevlance > 0] <- 3
+NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence < 0 & NGA_Spatial_Data$scale_lag_prevlance < 0] <- 4
 ```
 
 Now let's see how the clusters are arranged spatially.
@@ -142,7 +142,7 @@ tm_shape(NGA_Spatial_Data) +
 		fill = "ClusterID",
 		fill.scale = tm_scale_categorical(values = c("#f46d43", "#fee0d2", "#deebf7", "#3182bd"), 
 			labels = c("HH", "HL", "LH", "LL")),
-		fill.legend = tm_legend(title = "Malaria clusters", frame = FALSE, position = tm_pos_out()),
+		fill.legend = tm_legend(title = "NTD Cluster Map", frame = FALSE, position = tm_pos_out()),
 		fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.5) +
 	tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
 	tm_polygons(fill_alpha = 0, col_alpha = 1, col = "black", lwd = 2) +
@@ -157,10 +157,16 @@ Choose an HH area on the map. Its estimated prevalence and the average for its n
 Use the two-sided p-values from local Moran’s I to highlight areas with `p < 0.05`. These are exploratory results because the threshold is unadjusted for multiple testing.
 
 ```{r local_moran_classification_significance}
-NGA_Spatial_Data$Sig_ID <- ifelse(local_moran_NGA_malaria[, 5] < 0.05,
-                                  NGA_Spatial_Data$ClusterID, 5)
+# MAP 2: VERSION WITH SIGNIFICANCE
+# Create an indicator for the cluster map with statistical significance.
+NGA_Spatial_Data$Sig_ID <- NA
+NGA_Spatial_Data$Sig_ID[NGA_Spatial_Data$scale_prevalence > 0 & NGA_Spatial_Data$scale_lag_prevlance > 0 & local_moran_NGA_malaria[,5] < 0.05] <- 1
+NGA_Spatial_Data$Sig_ID[NGA_Spatial_Data$scale_prevalence > 0 & NGA_Spatial_Data$scale_lag_prevlance < 0 & local_moran_NGA_malaria[,5] < 0.05] <- 2
+NGA_Spatial_Data$Sig_ID[NGA_Spatial_Data$scale_prevalence < 0 & NGA_Spatial_Data$scale_lag_prevlance > 0 & local_moran_NGA_malaria[,5] < 0.05] <- 3
+NGA_Spatial_Data$Sig_ID[NGA_Spatial_Data$scale_prevalence < 0 & NGA_Spatial_Data$scale_lag_prevlance < 0 & local_moran_NGA_malaria[,5] < 0.05] <- 4
+NGA_Spatial_Data$Sig_ID[local_moran_NGA_malaria[,5] >= 0.05] <- 5
+# Count the LGAs in each category.
 table(NGA_Spatial_Data$Sig_ID)
-
 ```
 
 At this threshold, 143 LGAs fall in high–high clusters and 161 in low–low clusters. The other 471 appear in white. Neither outlier category meets the threshold.
@@ -170,9 +176,9 @@ At this threshold, 143 LGAs fall in high–high clusters and 161 in low–low cl
 tm_shape(NGA_Spatial_Data) + 
 	tm_polygons(
 		fill = "Sig_ID",
-		fill.scale = tm_scale_categorical(values = c("#f46d43", "#3182bd", "white"), 
+		fill.scale = tm_scale_categorical(values = c("#f46d43", "#deebf7", "white"), 
 			labels = c("HH", "LL", "Not Significant")),
-		fill.legend = tm_legend(title = "Significant clusters", frame = FALSE, position = tm_pos_out()),
+		fill.legend = tm_legend(title = "NTD Cluster Map: Significance", frame = FALSE, position = tm_pos_out()),
 		fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.5) +
 	tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
 	tm_polygons(fill_alpha = 0, col_alpha = 1, col = "black", lwd = 2) +
