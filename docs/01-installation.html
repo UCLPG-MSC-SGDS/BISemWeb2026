@@ -351,7 +351,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a>
   <ul>
-  <li><a href="#installing-r-and-rstudio" id="toc-installing-r-and-rstudio" class="nav-link" data-scroll-target="#installing-r-and-rstudio">Installing R and RStudio</a></li>
+  <li><a href="#download-and-installation-of-software" id="toc-download-and-installation-of-software" class="nav-link" data-scroll-target="#download-and-installation-of-software">Download and Installation of Software</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/UCLPG-MSC-SGDS/BISemWeb2026/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
@@ -381,7 +381,8 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="introduction" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
-<p>R is a programming language for managing data, performing statistical analyses and creating maps. RStudio provides an interface for writing and running R code. You will use both during the workshop.</p>
+<p>R (or RStudio) is a statistical programming package that allows users to carry out a wide range of statistical analyses. It can also function as GIS software, enabling various types of analysis on geographical data. In the same way, it can be used for data management and geoprocessing—for example, importing different types of data, whether non-spatial or spatial, and preparing them for analysis.</p>
+<p>There are two versions:</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -391,15 +392,54 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
-<p>The icon on the left represents R. The icon on the right represents RStudio.</p>
-<section id="installing-r-and-rstudio" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="installing-r-and-rstudio">Installing R and RStudio</h2>
+<p>The famous icon on the left is the version for <a href="https://www.r-project.org"><strong>R (Base)</strong></a>, and the one on the right is the version for <a href="https://www.rstudio.com"><strong>RStudio</strong></a>. Both software packages are the same. The only difference is that RStudio is attractive, intuitive, and more importantly, it is user-friendly than Base R. So, we will be using this version (i.e., RStudio) throughout this workshop.</p>
+<p>Let us talk about the installation of RStudio on your personal computer.</p>
+<section id="download-and-installation-of-software" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="download-and-installation-of-software">Download and Installation of Software</h2>
+<p>RStudio is an open-source software, it is free. It is widely recommended in data science, scientific research, and technical communication because it is easy to access, download, and install. To use RStudio, you must first install R (Base) before installing RStudio as it serves as an engine to RStudio. Follow the steps below to install both programs for your operating system (Windows or Mac).</p>
+<p><strong>Steps</strong></p>
 <ol type="1">
-<li>Download and install <a href="https://cran.r-project.org/bin/windows/base/">R for Windows</a> or <a href="https://cran.r-project.org/bin/macosx/">R for macOS</a>. On a Mac, open <strong>About This Mac</strong> to check whether you need the Apple silicon or Intel installer.</li>
-<li>Download <a href="https://posit.co/download/rstudio-desktop/">RStudio Desktop</a> for your operating system and run the installer.</li>
-<li>Open RStudio. In the console, type <code>1 + 1</code> and press <strong>Enter</strong>. If R returns <code>2</code>, you are ready for <a href="./03-introduction_to_tmap.html">the first practical</a>.</li>
+<li>Download the R (Base) installer from the table below, then run the file to complete the installation. If you are a Windows user, you must download <strong>Rtools</strong> before proceeding to step 2.</li>
+<li>Next, download the RStudio installer from the table below, then run the file to complete the installation.</li>
 </ol>
-<p>Windows users who need to build packages from source can install the <a href="https://cran.r-project.org/bin/windows/Rtools/">Rtools version that matches their R installation</a>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><strong>OS User type</strong></th>
+<th><strong>Downloadable Software Packages</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Windows 10/11</strong></td>
+<td><strong>[1]</strong> <a href="https://cran.r-project.org/bin/windows/base/R-4.6.2-win.exe"><strong>R (4.6.2)</strong></a>; <strong>[2]</strong> <a href="https://cran.r-project.org/bin/windows/Rtools/rtools45/files/rtools45-6768-6492.exe"><strong>RTools (4.5)</strong></a>; <strong>[3]</strong> <a href="https://download1.rstudio.org/electron/windows/RStudio-2026.11.1-204.exe"><strong>RStudio (2026.11.1-204)</strong></a></td>
+</tr>
+<tr class="even">
+<td><strong>MacOS 13+ (Intel)</strong></td>
+<td><strong>[1]</strong> <a href="https://cran.r-project.org/bin/macosx/big-sur-x86_64/base/R-4.6.2-x86_64.pkg"><strong>R (4.6.2)</strong></a>; <strong>[2]</strong> <a href="https://download1.rstudio.org/electron/macos/RStudio-2026.11.1-204.dmg"><strong>RStudio (2026.11.1-204)</strong></a>;</td>
+</tr>
+<tr class="odd">
+<td><strong>MacOS 13+ (M1/M2/M3/M4)</strong></td>
+<td><strong>[1]</strong> <a href="https://cran.r-project.org/bin/macosx/sonoma-arm64/base/R-4.6.2-arm64.pkg"><strong>R (4.6.2)</strong></a>; <strong>[2]</strong> <a href="https://download1.rstudio.org/electron/macos/RStudio-2026.11.1-204.dmg"><strong>RStudio (2026.11.1-204)</strong></a></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-simple callout-important">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>R (Base)</strong> is very particular about the operating system! Please be sure to use the correct installer for your computer:</p>
+<ul>
+<li><strong>Windows</strong> users: use the files in the first row.</li>
+<li><strong>Mac (Intel)</strong> users: use the files in the second row.</li>
+<li><strong>Mac (M1, M2, M3 or M4 chip)</strong> users: use the files in the third row.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>This section covers how to download and install RStudio for it to be used locally on your machine. Now, you are ready to participate in tomorrows computer practical session.</p>
 
 
 </section>
