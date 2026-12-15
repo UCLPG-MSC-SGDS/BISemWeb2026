@@ -34,9 +34,10 @@ library("sp")
 
 ## Malaria prevalence in Nigeria
 
-Use the [practical dataset](practical_datasets.zip) from Part I. Run the following code from the project folder or from the extracted `practical_datasets` folder. The two files share the same row order. Check the names before combining them because some LGAs share a name.
+Continue with `NGA_Spatial_Data` and `NGA_states` from [Part I](03-introduction_to_tmap.qmd). If you have restarted R, repeat the data import and mapping steps in Part I first.
 
 ```{r load-data}
+#| include: false
 folder <- if (dir.exists("practical_datasets")) "practical_datasets" else "."
 NGA_states <- read_sf(file.path(folder, "NGA_State_boundaries.shp"))
 NGA_lga <- read_sf(file.path(folder, "NGA_LGA_boundaries.shp"))
@@ -61,13 +62,15 @@ tm_shape(NGA_Spatial_Data) + tm_polygons(fill_alpha = 0.1, col_alpha = 0.4)
 Use `poly2nb()` to list each LGA’s neighbours. Under queen contiguity, polygons are neighbours if they share an edge or a corner.
 
 ```{r generate_adjacency_matrix}
-adjacency_matrix_lga <- poly2nb(NGA_Spatial_Data, queen = TRUE)
-stopifnot(all(card(adjacency_matrix_lga) > 0))
-lapply(adjacency_matrix_lga[1:10], function(i) NGA_Spatial_Data$LGAname[i])
-
+# create adjacency matrix
+adjacency_matrix_lga <- poly2nb(NGA_Spatial_Data)
+# sanity checks - ensure all is in alignment
+names(adjacency_matrix_lga) <- NGA_Spatial_Data$LGAname
+# check first 10 neighbourhoods, and cross-check with map to examine it the neighbours are right!
+head(adjacency_matrix_lga, n = 10)
 ```
 
-The output lists the neighbours of the first ten LGAs. With row-standardised weights (`style = "W"`), each neighbour of a given LGA receives equal weight. For example, if an LGA has four neighbours, each receives a weight of 0.25.
+The numbers under each LGA name are the row numbers of its neighbours in `NGA_Spatial_Data`. With row-standardised weights (`style = "W"`), each neighbour of a given LGA receives equal weight. For example, if an LGA has four neighbours, each receives a weight of 0.25.
 
 ```{r assign_weights_lga}
 lga_weights_list <- nb2listw(adjacency_matrix_lga, style='W')

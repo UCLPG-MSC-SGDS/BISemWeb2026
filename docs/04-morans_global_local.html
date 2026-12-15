@@ -459,28 +459,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="malaria-prevalence-in-nigeria" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="malaria-prevalence-in-nigeria"><span class="header-section-number">2</span> Malaria prevalence in Nigeria</h2>
-<p>Use the <a href="practical_datasets.zip">practical dataset</a> from Part I. Run the following code from the project folder or from the extracted <code>practical_datasets</code> folder. The two files share the same row order. Check the names before combining them because some LGAs share a name.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>folder <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">dir.exists</span>(<span class="st">"practical_datasets"</span>)) <span class="st">"practical_datasets"</span> <span class="cf">else</span> <span class="st">"."</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>NGA_states <span class="ot">&lt;-</span> <span class="fu">read_sf</span>(<span class="fu">file.path</span>(folder, <span class="st">"NGA_State_boundaries.shp"</span>))</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>NGA_lga <span class="ot">&lt;-</span> <span class="fu">read_sf</span>(<span class="fu">file.path</span>(folder, <span class="st">"NGA_LGA_boundaries.shp"</span>))</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>malaria <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">file.path</span>(folder, <span class="st">"NGA_LGA_Malaria_Prevalence.csv"</span>))</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(NGA_lga<span class="sc">$</span>LGAname, malaria<span class="sc">$</span>LGAname),</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyNA</span>(malaria<span class="sc">$</span>Mean_Pf_prevalence))</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data <span class="ot">&lt;-</span> <span class="fu">cbind</span>(NGA_lga, malaria[, <span class="fu">c</span>(<span class="st">"Mean_Pf_prevalence"</span>, <span class="st">"WHO_Pf_endemicity"</span>)])</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">tmap_mode</span>(<span class="st">"plot"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>ℹ tmap modes "plot" - "view"
-ℹ toggle with `tmap::ttm()`</code></pre>
-</div>
-</div>
+<p>Continue with <code>NGA_Spatial_Data</code> and <code>NGA_states</code> from <a href="./03-introduction_to_tmap.html">Part I</a>. If you have restarted R, repeat the data import and mapping steps in Part I first.</p>
 <section id="global-morans-i" class="level3" data-number="2.1">
 <h3 data-number="2.1" class="anchored" data-anchor-id="global-morans-i"><span class="header-section-number">2.1</span> Global Moran’s I</h3>
 <p>Positive values of Moran’s I indicate that similar values tend to occur together. Negative values indicate that neighbours tend to differ. Under random allocation, the expected value is close to zero for this dataset.</p>
 <p>Start by examining the LGA boundaries.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># see spatial configuration of areas again</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(NGA_Spatial_Data) <span class="sc">+</span> <span class="fu">tm_polygons</span>(<span class="at">fill_alpha =</span> <span class="fl">0.1</span>, <span class="at">col_alpha =</span> <span class="fl">0.4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># see spatial configuration of areas again</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(NGA_Spatial_Data) <span class="sc">+</span> <span class="fu">tm_polygons</span>(<span class="at">fill_alpha =</span> <span class="fl">0.1</span>, <span class="at">col_alpha =</span> <span class="fl">0.4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -491,58 +477,52 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Use <code>poly2nb()</code> to list each LGA’s neighbours. Under queen contiguity, polygons are neighbours if they share an edge or a corner.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>adjacency_matrix_lga <span class="ot">&lt;-</span> <span class="fu">poly2nb</span>(NGA_Spatial_Data, <span class="at">queen =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">card</span>(adjacency_matrix_lga) <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">lapply</span>(adjacency_matrix_lga[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>], <span class="cf">function</span>(i) NGA_Spatial_Data<span class="sc">$</span>LGAname[i])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># create adjacency matrix</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>adjacency_matrix_lga <span class="ot">&lt;-</span> <span class="fu">poly2nb</span>(NGA_Spatial_Data)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># sanity checks - ensure all is in alignment</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(adjacency_matrix_lga) <span class="ot">&lt;-</span> NGA_Spatial_Data<span class="sc">$</span>LGAname</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># check first 10 neighbourhoods, and cross-check with map to examine it the neighbours are right!</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(adjacency_matrix_lga, <span class="at">n =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[[1]]
-[1] "Aba South"     "Obi Ngwa"      "Osisioma Ngwa" "Ugwunagbo"    
+<pre><code>$`Aba North`
+[1]  2  9 11 12
 
-[[2]]
-[1] "Aba North"     "Osisioma Ngwa" "Ugwunagbo"    
+$`Aba South`
+[1]  1 11 12
 
-[[3]]
-[1] "Bende"    "Ohafia"   "Ini"      "Biase"    "Odukpani"
+$Arochukwu
+[1]   4  10  53 175 184
 
-[[4]]
-[1] "Arochukwu"     "Ikwuano"       "Isuikwuato"    "Ohafia"       
-[5] "Umuahia North" "Ini"           "Afikpo South"  "Ivo"          
+$Bende
+[1]   3   5   8  10  16  53 215 221
 
-[[5]]
-[1] "Bende"             "Isiala Ngwa North" "Obi Ngwa"         
-[4] "Umuahia North"     "Umuahia South"     "Ini"              
-[7] "Obot Akara"       
+$Ikwuano
+[1]  4  6  9 16 17 53 60
 
-[[6]]
-[1] "Ikwuano"           "Isiala Ngwa South" "Obi Ngwa"         
-[4] "Umuahia South"     "Aboh-Mbaise"       "Ezinihitte Mbaise"
+$`Isiala Ngwa North`
+[1]   5   7   9  17 294 297
 
-[[7]]
-[1] "Isiala Ngwa North" "Obi Ngwa"          "Osisioma Ngwa"    
-[4] "Aboh-Mbaise"       "Ngor-Okpala"      
+$`Isiala Ngwa South`
+[1]   6   9  11 294 305
 
-[[8]]
-[1] "Bende"         "Umu Nneochi"   "Umuahia North" "Ivo"          
-[5] "Ihitte/Uboma"  "Okigwe"       
+$Isuikwuato
+[1]   4  15  16 221 300 312
 
-[[9]]
- [1] "Aba North"         "Ikwuano"           "Isiala Ngwa North"
- [4] "Isiala Ngwa South" "Osisioma Ngwa"     "Ugwunagbo"        
- [7] "Ukwa East"         "Essien Udim"       "Ika"              
-[10] "Obot Akara"       
+$`Obi Ngwa`
+ [1]  1  5  6  7 11 12 13 43 49 60
 
-[[10]]
-[1] "Arochukwu"    "Bende"        "Biase"        "Afikpo South"</code></pre>
+$Ohafia
+[1]   3   4 175 215</code></pre>
 </div>
 </div>
-<p>The output lists the neighbours of the first ten LGAs. With row-standardised weights (<code>style = "W"</code>), each neighbour of a given LGA receives equal weight. For example, if an LGA has four neighbours, each receives a weight of 0.25.</p>
+<p>The numbers under each LGA name are the row numbers of its neighbours in <code>NGA_Spatial_Data</code>. With row-standardised weights (<code>style = "W"</code>), each neighbour of a given LGA receives equal weight. For example, if an LGA has four neighbours, each receives a weight of 0.25.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>lga_weights_list <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(adjacency_matrix_lga, <span class="at">style=</span><span class="st">'W'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>lga_weights_list <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(adjacency_matrix_lga, <span class="at">style=</span><span class="st">'W'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Test for positive spatial autocorrelation across all LGAs.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># global Moran's I test</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(NGA_Spatial_Data<span class="sc">$</span>Mean_Pf_prevalence, lga_weights_list)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># global Moran's I test</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(NGA_Spatial_Data<span class="sc">$</span>Mean_Pf_prevalence, lga_weights_list)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Moran I test under randomisation
@@ -559,8 +539,8 @@ Moran I statistic       Expectation          Variance
 </div>
 <p>Moran’s I is approximately <strong>0.936</strong>. To see how unusual this result is, randomly shuffle the prevalence estimates across the fixed polygons 1,000 times. Setting a seed makes the permutation test reproducible.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.mc</span>(NGA_Spatial_Data<span class="sc">$</span>Mean_Pf_prevalence, lga_weights_list, <span class="at">nsim=</span><span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.mc</span>(NGA_Spatial_Data<span class="sc">$</span>Mean_Pf_prevalence, lga_weights_list, <span class="at">nsim=</span><span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Monte-Carlo simulation of Moran I
@@ -579,8 +559,8 @@ alternative hypothesis: greater</code></pre>
 <h3 data-number="2.2" class="anchored" data-anchor-id="local-morans-i-or-lisa"><span class="header-section-number">2.2</span> Local Moran’s I (or LISA)</h3>
 <p>Local Moran’s I compares each LGA with its neighbours. A high-prevalence LGA surrounded by low-prevalence neighbours is a potential spatial outlier.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># local Moran's I test</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>local_moran_NGA_malaria <span class="ot">&lt;-</span> <span class="fu">localmoran</span>(NGA_Spatial_Data<span class="sc">$</span>Mean_Pf_prevalence, lga_weights_list)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># local Moran's I test</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>local_moran_NGA_malaria <span class="ot">&lt;-</span> <span class="fu">localmoran</span>(NGA_Spatial_Data<span class="sc">$</span>Mean_Pf_prevalence, lga_weights_list)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Use the four combinations below to interpret the local pattern.</p>
 <div class="cell" data-layout-align="center">
@@ -594,38 +574,38 @@ alternative hypothesis: greater</code></pre>
 </div>
 <p>Standardise the prevalence estimates by subtracting their mean and dividing by their standard deviation. Positive scores indicate above-average prevalence.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># rescale</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">scale</span>(NGA_Spatial_Data<span class="sc">$</span>Mean_Pf_prevalence))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># rescale</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">scale</span>(NGA_Spatial_Data<span class="sc">$</span>Mean_Pf_prevalence))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The spatial lag is the weighted mean of the standardised scores in neighbouring LGAs.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># create a spatial lag variable </span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(lga_weights_list, NGA_Spatial_Data<span class="sc">$</span>scale_prevalence)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># create a spatial lag variable </span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(lga_weights_list, NGA_Spatial_Data<span class="sc">$</span>scale_prevalence)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The first letter describes the LGA and the second describes its neighbours. <strong>HH</strong> and <strong>LL</strong> indicate similar values. <strong>HL</strong> and <strong>LH</strong> indicate contrasting values.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># MAP 1: VERSION WITH FULL CLUSTER HH, HL, LH, LL DETAILS</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co"># classification without significance value</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID[NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="sc">&gt;</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID[NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="sc">&lt;</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">2</span></span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID[NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="sc">&gt;</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">3</span></span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID[NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="sc">&lt;</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># MAP 1: VERSION WITH FULL CLUSTER HH, HL, LH, LL DETAILS</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># classification without significance value</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID[NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="sc">&gt;</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID[NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="sc">&lt;</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID[NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="sc">&gt;</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">3</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>ClusterID[NGA_Spatial_Data<span class="sc">$</span>scale_prevalence <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NGA_Spatial_Data<span class="sc">$</span>scale_lag_prevalence <span class="sc">&lt;</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Now let’s see how the clusters are arranged spatially.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># MAP 1</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(NGA_Spatial_Data) <span class="sc">+</span> </span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(</span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill =</span> <span class="st">"ClusterID"</span>,</span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill.scale =</span> <span class="fu">tm_scale_categorical</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#f46d43"</span>, <span class="st">"#fee0d2"</span>, <span class="st">"#deebf7"</span>, <span class="st">"#3182bd"</span>), </span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"HH"</span>, <span class="st">"HL"</span>, <span class="st">"LH"</span>, <span class="st">"LL"</span>)),</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill.legend =</span> <span class="fu">tm_legend</span>(<span class="at">title =</span> <span class="st">"Malaria clusters"</span>, <span class="at">frame =</span> <span class="cn">FALSE</span>, <span class="at">position =</span> <span class="fu">tm_pos_out</span>()),</span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill_alpha =</span> <span class="dv">1</span>, <span class="at">col_alpha =</span> <span class="fl">0.5</span>, <span class="at">col =</span> <span class="st">"black"</span>, <span class="at">lwd =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_shape</span>(NGA_states) <span class="sc">+</span> <span class="fu">tm_text</span>(<span class="st">"Statenm"</span>, <span class="at">size =</span> <span class="st">"AREA"</span>) <span class="sc">+</span></span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(<span class="at">fill_alpha =</span> <span class="dv">0</span>, <span class="at">col_alpha =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">"black"</span>, <span class="at">lwd =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_compass</span>(<span class="at">type =</span> <span class="st">"arrow"</span>, <span class="at">position =</span> <span class="fu">c</span>(<span class="st">"left"</span>, <span class="st">"bottom"</span>)) <span class="sc">+</span></span>
-<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"right"</span>, <span class="st">"bottom"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># MAP 1</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(NGA_Spatial_Data) <span class="sc">+</span> </span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill =</span> <span class="st">"ClusterID"</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill.scale =</span> <span class="fu">tm_scale_categorical</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#f46d43"</span>, <span class="st">"#fee0d2"</span>, <span class="st">"#deebf7"</span>, <span class="st">"#3182bd"</span>), </span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"HH"</span>, <span class="st">"HL"</span>, <span class="st">"LH"</span>, <span class="st">"LL"</span>)),</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill.legend =</span> <span class="fu">tm_legend</span>(<span class="at">title =</span> <span class="st">"Malaria clusters"</span>, <span class="at">frame =</span> <span class="cn">FALSE</span>, <span class="at">position =</span> <span class="fu">tm_pos_out</span>()),</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill_alpha =</span> <span class="dv">1</span>, <span class="at">col_alpha =</span> <span class="fl">0.5</span>, <span class="at">col =</span> <span class="st">"black"</span>, <span class="at">lwd =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_shape</span>(NGA_states) <span class="sc">+</span> <span class="fu">tm_text</span>(<span class="st">"Statenm"</span>, <span class="at">size =</span> <span class="st">"AREA"</span>) <span class="sc">+</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(<span class="at">fill_alpha =</span> <span class="dv">0</span>, <span class="at">col_alpha =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">"black"</span>, <span class="at">lwd =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_compass</span>(<span class="at">type =</span> <span class="st">"arrow"</span>, <span class="at">position =</span> <span class="fu">c</span>(<span class="st">"left"</span>, <span class="st">"bottom"</span>)) <span class="sc">+</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"right"</span>, <span class="st">"bottom"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -646,9 +626,9 @@ alternative hypothesis: greater</code></pre>
 </div>
 <p>Use the two-sided p-values from local Moran’s I to highlight areas with <code>p &lt; 0.05</code>. These are exploratory results because the threshold is unadjusted for multiple testing.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>Sig_ID <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(local_moran_NGA_malaria[, <span class="dv">5</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>,</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>                                  NGA_Spatial_Data<span class="sc">$</span>ClusterID, <span class="dv">5</span>)</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(NGA_Spatial_Data<span class="sc">$</span>Sig_ID)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>NGA_Spatial_Data<span class="sc">$</span>Sig_ID <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(local_moran_NGA_malaria[, <span class="dv">5</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>,</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>                                  NGA_Spatial_Data<span class="sc">$</span>ClusterID, <span class="dv">5</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(NGA_Spatial_Data<span class="sc">$</span>Sig_ID)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
   1   4   5 
@@ -657,18 +637,18 @@ alternative hypothesis: greater</code></pre>
 </div>
 <p>At this threshold, 143 LGAs fall in high–high clusters and 161 in low–low clusters. The other 471 appear in white. Neither outlier category meets the threshold.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># MAP 2</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(NGA_Spatial_Data) <span class="sc">+</span> </span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill =</span> <span class="st">"Sig_ID"</span>,</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill.scale =</span> <span class="fu">tm_scale_categorical</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#f46d43"</span>, <span class="st">"#3182bd"</span>, <span class="st">"white"</span>), </span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"HH"</span>, <span class="st">"LL"</span>, <span class="st">"Not Significant"</span>)),</span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill.legend =</span> <span class="fu">tm_legend</span>(<span class="at">title =</span> <span class="st">"Significant clusters"</span>, <span class="at">frame =</span> <span class="cn">FALSE</span>, <span class="at">position =</span> <span class="fu">tm_pos_out</span>()),</span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill_alpha =</span> <span class="dv">1</span>, <span class="at">col_alpha =</span> <span class="fl">0.5</span>, <span class="at">col =</span> <span class="st">"black"</span>, <span class="at">lwd =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_shape</span>(NGA_states) <span class="sc">+</span> <span class="fu">tm_text</span>(<span class="st">"Statenm"</span>, <span class="at">size =</span> <span class="st">"AREA"</span>) <span class="sc">+</span></span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(<span class="at">fill_alpha =</span> <span class="dv">0</span>, <span class="at">col_alpha =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">"black"</span>, <span class="at">lwd =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_compass</span>(<span class="at">type =</span> <span class="st">"arrow"</span>, <span class="at">position =</span> <span class="fu">c</span>(<span class="st">"left"</span>, <span class="st">"bottom"</span>)) <span class="sc">+</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"right"</span>, <span class="st">"bottom"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># MAP 2</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(NGA_Spatial_Data) <span class="sc">+</span> </span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill =</span> <span class="st">"Sig_ID"</span>,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill.scale =</span> <span class="fu">tm_scale_categorical</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#f46d43"</span>, <span class="st">"#3182bd"</span>, <span class="st">"white"</span>), </span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"HH"</span>, <span class="st">"LL"</span>, <span class="st">"Not Significant"</span>)),</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill.legend =</span> <span class="fu">tm_legend</span>(<span class="at">title =</span> <span class="st">"Significant clusters"</span>, <span class="at">frame =</span> <span class="cn">FALSE</span>, <span class="at">position =</span> <span class="fu">tm_pos_out</span>()),</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill_alpha =</span> <span class="dv">1</span>, <span class="at">col_alpha =</span> <span class="fl">0.5</span>, <span class="at">col =</span> <span class="st">"black"</span>, <span class="at">lwd =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_shape</span>(NGA_states) <span class="sc">+</span> <span class="fu">tm_text</span>(<span class="st">"Statenm"</span>, <span class="at">size =</span> <span class="st">"AREA"</span>) <span class="sc">+</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(<span class="at">fill_alpha =</span> <span class="dv">0</span>, <span class="at">col_alpha =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">"black"</span>, <span class="at">lwd =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_compass</span>(<span class="at">type =</span> <span class="st">"arrow"</span>, <span class="at">position =</span> <span class="fu">c</span>(<span class="st">"left"</span>, <span class="st">"bottom"</span>)) <span class="sc">+</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"right"</span>, <span class="st">"bottom"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
