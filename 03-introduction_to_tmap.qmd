@@ -88,22 +88,22 @@ Create four numeric objects and type each name to display its value.
 ```{r assignment_operator1}
 # Create an object called 'a' and assign the value 17 to it
 a <- 17
-# Type the object 'a' in console as a command to return value 17
+# Type the object 'a' in the console to return the value 17
 a
 
 # Create an object called 'b' and assign the value 10 to it
 b <- 10
-# Type the object 'b' in console as a command to return value 10
+# Type the object 'b' in the console to return the value 10
 b
 
 # Create an object called 'c' and assign the value 9 to it
 c <- 9
-# Type the object 'c' in console as a command to return value 9
+# Type the object 'c' in the console to return the value 9
 c
 
 # Create an object called 'd' and assign the value 8 to it
 d <- 8
-# Type the object 'd' in console as a command to return value 8
+# Type the object 'd' in the console to return the value 8
 d
 ```
 
@@ -125,7 +125,7 @@ e <- "RStudio"
 # Type the object 'e' in the console as a command to return "RStudio"
 e
 
-# Create an object called 'f', assign character string "Hello world" 
+# Create an object called 'f' and assign it the character string "Hello world" 
 f <- "Hello world"
 
 # Type the object 'f' in the console as a command to return "Hello world"
@@ -166,7 +166,7 @@ Start with the four identification numbers in `id`.
 # Create 'id' vector object 
 id <- c(1, 2, 3, 4)
 
-# Type the vector object 'id' in console to see output
+# Type the vector object 'id' in the console to see the output
 id
 ```
 
@@ -176,7 +176,7 @@ Create the other four vectors in the same order so that each person’s measurem
 # Create 'name' vector object
 name <- c("Kofi", "Harry", "Huijun", "Fatima")
 
-# Create 'height' (in meters) vector object
+# Create 'height' (in metres) vector object
 height <- c(1.65, 1.77, 1.70, 1.68)
 
 # Create 'weight' (in kg) vector object
@@ -192,11 +192,14 @@ Combine the five vectors into a data frame using `data.frame()`.
 # Create a dataset (data frame)
 dataset <- data.frame(id, name, height, weight, gender)
 
-# Type the data frame object 'dataset' in console to see output
+# Type the data frame object 'dataset' in the console to see the output
 dataset
 
+```
+
+```{r, eval=FALSE}
 # Open the data viewer
-if (interactive()) View(dataset)
+View(dataset)
 ```
 
 :::{.callout-note}
@@ -222,19 +225,25 @@ Store the result in a new column called `bmi`.
 # Calculate BMI for each row
 
 dataset$bmi <- dataset$weight/((dataset$height)^2)
-# View the data frame ‘dataset’ and you will see the new bmi variable inside
-if (interactive()) View(dataset)
+```
+
+```{r, eval=FALSE}
+# Inspect the new BMI column in the data viewer
+View(dataset)
 ```
 
 You can also overwrite a column. Convert height to centimetres and weight to grams after calculating BMI. Run this conversion only once.
 
 ```{r manipulate_column_2}
-# using $height and *100 
+# Convert metres to centimetres
 dataset$height <- dataset$height*100
 # Convert kilograms to grams
 dataset$weight <- dataset$weight*1000
+```
+
+```{r, eval=FALSE}
 # Inspect the updated values
-if (interactive()) View(dataset)
+View(dataset)
 ```
 
 ### Setting the working directory
@@ -316,15 +325,15 @@ The `file` argument specifies the name or path of the CSV file. Include the exte
 Use `head()` to display the first ten rows in the console.
 
 ```{r view_csv_header}
-# Show viewer the data set
+# Inspect the dataset
 head(NGA_mal_prevalence, 10)
 ```
 
 To open the full table in RStudio’s data viewer, use `View()`.
 
-```{r viewer_csv}
-# Show viewer the data set
-if (interactive()) View(NGA_mal_prevalence)
+```{r viewer_csv, eval=FALSE}
+# Inspect the dataset
+View(NGA_mal_prevalence)
 ```
 
 ### How do we import a shapefile into RStudio?
@@ -383,20 +392,24 @@ The spatial object `NGA_lga` contains polygon geometry. Inspect its first 20 row
 head(NGA_lga, 20)
 ```
 
-Some LGAs share a name. Joining by name alone would create extra rows for these areas.
-
-For these files, check that the names occur in precisely the same order before attaching the two columns.
+Use `merge()` to join the prevalence table to the LGA boundaries. The `by.x` and `by.y` arguments specify the matching column in each table. The `all.x = TRUE` option keeps every polygon in `NGA_lga`, even if it has no matching prevalence record.
 
 ```{r merge_data}
-stopifnot(identical(NGA_lga$LGAname, NGA_mal_prevalence$LGAname))
-NGA_Spatial_Data <- cbind(NGA_lga, NGA_mal_prevalence[, c("Mean_Pf_prevalence", "WHO_Pf_endemicity")])
-# View the datasets
-if (interactive()) View(NGA_Spatial_Data)
+# Join the prevalence table to the LGA polygons
+NGA_Spatial_Data <- merge(NGA_lga, NGA_mal_prevalence, by.x = "LGAname", by.y = "LGAname", all.x = TRUE)
+```
+
+```{r, eval=FALSE}
+# Inspect the merged data
+View(NGA_Spatial_Data)
 ```
 
 :::{.callout-important}
-Keep both files in their original order. If you sort either table independently, reload both files before proceeding. For other datasets, use a unique identifier to join records.
+### Why are there 787 rows?
 
+The boundary file contains 775 polygons. Six LGA names each occur in two different states. For example, both Benue and Nasarawa have an LGA called Obi. Joining by name alone matches each Obi polygon to both prevalence records.
+
+This adds 12 rows and can display overlapping polygons with different prevalence values. The extra rows do not represent additional LGAs. Use a unique identifier for analysis. The published results in Part II use one record per polygon, so running Part II with this merged table can give different results.
 :::
 
 ## Basic visualisation of spatial data in RStudio
@@ -450,7 +463,7 @@ tm_shape(NGA_states) +
 
 #### Mapping malaria prevalence
 
-Use a continuous colour scale for `Mean_Pf_prevalence`. A value of 0.25 represents an estimated prevalence of 25%.
+Use a continuous colour scale for `Mean_Pf_prevalence`. The legend shows proportions, so a value of 0.25 represents an estimated prevalence of 25%.
 
 
 ```{r nga_lga_prevalence_map_cont}
@@ -459,7 +472,7 @@ tm_shape(NGA_Spatial_Data) +
     tm_polygons(
         fill = "Mean_Pf_prevalence",
         fill.scale = tm_scale_continuous(values = "-brewer.rd_yl_bu"),
-        fill.legend = tm_legend(title = "Malaria prevalence (proportion)",
+        fill.legend = tm_legend(title = "Malaria Prevalence [%]",
           frame = FALSE, position = tm_pos_out("center", "bottom", pos.h = "center"), orientation = "landscape"),
         fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.5) +
 tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
@@ -485,7 +498,7 @@ For endemicity categories, use `tm_scale_categorical()` to give each class a dis
 tm_shape(NGA_Spatial_Data) +
     tm_polygons(
         fill = "WHO_Pf_endemicity", 
-        fill.scale = tm_scale_categorical(values = c("green", "yellow", "orange", "red"), labels = c("Hypoendemic: ≤10%", "Mesoendemic: 10-50%", "Hyperendemic: 50-70%", "Holoendemic: >70%")),
+        fill.scale = tm_scale_categorical(values = c("green", "yellow", "orange", "red"), labels = c("Hypoendemic: <10%", "Mesoendemic: 10-50%", "Hyperendemic: 50-70%", "Holoendemic: >70%")),
         fill.legend = tm_legend(title = "WHO Endemicity Status", frame = FALSE, item.space = -0.1, position = tm_pos_out()),
         fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.1) +
 tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
@@ -507,7 +520,7 @@ tmap_mode("view")
 tm_shape(NGA_Spatial_Data) +
     tm_polygons(
         fill = "WHO_Pf_endemicity", 
-        fill.scale = tm_scale_categorical(values = c("green", "yellow", "orange", "red"), labels = c("Hypoendemic: ≤10%", "Mesoendemic: 10-50%", "Hyperendemic: 50-70%", "Holoendemic: >70%")),
+        fill.scale = tm_scale_categorical(values = c("green", "yellow", "orange", "red"), labels = c("Hypoendemic: <10%", "Mesoendemic: 10-50%", "Hyperendemic: 50-70%", "Holoendemic: >70%")),
         fill.legend = tm_legend(title = "WHO Endemicity Status", frame = FALSE, item.space = -0.1, position = tm_pos_out()),
         fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.1) +
 tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
