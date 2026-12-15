@@ -1,0 +1,21 @@
+---
+title: "Installation"
+---
+
+# Introduction
+
+R is a programming language for managing data, performing statistical analyses and creating maps. RStudio provides an interface for writing and running R code. You will use both during the workshop.
+
+```{r echo=FALSE, out.width = "100%", fig.align='center', cache=TRUE,}
+knitr::include_graphics('images/general/R_versiontypes.png', error = FALSE) 
+```
+
+The icon on the left represents R. The icon on the right represents RStudio.
+
+## Installing R and RStudio {.unnumbered}
+
+1. Download and install [R for Windows](https://cran.r-project.org/bin/windows/base/) or [R for macOS](https://cran.r-project.org/bin/macosx/). On a Mac, open **About This Mac** to check whether you need the Apple silicon or Intel installer.
+2. Download [RStudio Desktop](https://posit.co/download/rstudio-desktop/) for your operating system and run the installer.
+3. Open RStudio. In the console, type `1 + 1` and press **Enter**. If R returns `2`, you are ready for [the first practical](03-introduction_to_tmap.qmd).
+
+Windows users who need to build packages from source can install the [Rtools version that matches their R installation](https://cran.r-project.org/bin/windows/Rtools/).

@@ -1,0 +1,29 @@
+---
+title: "BI & SemWeb 2026"
+---
+
+# Introduction to Spatial Epidemiology in R {.unnumbered}
+
+```{r echo=FALSE, out.width = "100%", fig.align='center', cache=TRUE,}
+knitr::include_graphics('images/general/Welcome_image.png') 
+```
+
+Welcome to the two-day [**BI & SemWeb 2026 workshop at Bayelsa Medical University, Nigeria**](https://www.bisemweb.fr/prog). You will use RStudio to map malaria prevalence across Nigeria and test whether neighbouring local government areas have similar prevalence estimates.
+
+The exercises use data from the Malaria Atlas Project. You can return to these free materials after the workshop to practise the analysis at your own pace.
+
+## Workshop programme {.unnumbered}
+
+You can join the lectures and practical sessions in person or online. Please bring a laptop with [R and RStudio installed](01-installation.qmd).
+
+| Session | Topic |
+|---|---|
+| Lecture | Introduction to spatial data analysis |
+| Practical I | [Mapping malaria prevalence](03-introduction_to_tmap.qmd) |
+| Practical II | [Detecting spatial clusters](04-morans_global_local.qmd) |
+
+[**Download the practical dataset (ZIP)**](practical_datasets.zip)
+
+## Instructor {.unnumbered}
+
+For help with the exercises or to arrange a Zoom meeting, email **Dr Anwar Musah** at [a.musah@ucl.ac.uk](mailto:a.musah@ucl.ac.uk).

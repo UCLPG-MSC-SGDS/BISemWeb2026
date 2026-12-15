@@ -1,0 +1,9 @@
+---
+title: "Reading Materials"
+---
+
+```{r echo=FALSE, out.width = "100%", fig.align='center', cache=TRUE,}
+knitr::include_graphics('images/general/Recommended_books.png')
+```
+
+The books shown above cover the theory of spatial data analysis and show how to apply it in R. For the practical sessions, focus on thematic mapping, spatial weights and spatial autocorrelation.

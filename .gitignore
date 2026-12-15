@@ -1,0 +1,11 @@
+/.quarto/
+**/*.quarto_ipynb
+
+.DS_Store
+.Rproj.user/
+.Rhistory
+.RData
+*_cache/
+/datasets/
+/items/
+/books.zip

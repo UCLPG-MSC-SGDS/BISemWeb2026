@@ -1,0 +1,60 @@
+project:
+  type: website
+  output-dir: docs
+  resources: [practical_datasets.zip]
+  render: ["*.qmd"]
+  
+lang: en
+
+execute:
+  freeze: false
+  cache: false
+  message: false
+  
+format:
+  html:
+    theme:
+      light: minty
+      dark: darkly
+    callout-appearance: simple
+    css: assets/styles.css
+    toc: true
+    toc-depth: 4
+    smooth-scroll: true
+    highlight-style: atom-one
+    number-sections: true
+    number-depth: 4
+
+
+website:
+  title: "BI & SemWeb 2026"
+  repo-url: https://github.com/UCLPG-MSC-SGDS/BISemWeb2026
+  repo-actions: [issue]
+  page-navigation: true
+  search:
+    location: sidebar
+    type: overlay
+  sidebar:
+    style: floating
+    collapse-level: 2
+    logo: images/general/BISemWeb2026_logo.png
+    logo-href: https://www.bisemweb.fr/prog
+    tools:
+      - icon: github
+        href: https://github.com/UCLPG-MSC-SGDS/BISemWeb2026
+    contents:
+      - section: "Overview"
+        contents: 
+          - text: "Welcome"
+            href: 00-index.qmd
+      - section: "Getting Started"
+        contents:
+          - 01-installation.qmd
+          - 02-reading_list.qmd
+      - section: "Practical Sessions"
+        contents:
+          - 03-introduction_to_tmap.qmd
+          - 04-morans_global_local.qmd
+
+
+

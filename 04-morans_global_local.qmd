@@ -1,0 +1,184 @@
+---
+title: "Part II: Detecting Clusters"
+---
+
+## Introduction
+
+Do neighbouring local government areas (LGAs) in Nigeria have similar malaria prevalence? **Spatial dependence** means that knowing the value at one location tells us something about values nearby. We measure this relationship using **spatial autocorrelation**.
+
+The definition of a neighbour matters. Two areas might share a boundary or lie within a specified distance of each other. Choose a definition that reflects the process you are studying.
+
+### Learning outcomes
+
+You will use global Moran’s I to summarise the pattern across Nigeria. You will then use local Moran’s I, a local indicator of spatial association (LISA), to identify clusters and spatial outliers.
+
+### Installing and loading packages
+
+Part I introduced `sf` and `tmap`. Install `spdep` for spatial weights and tests of spatial dependence, and `sp` for spatial data classes, if you have not already done so.
+
+```{r, eval = FALSE}
+# Install these packages once
+install.packages("spdep")
+install.packages("sp")
+```
+
+Load the packages in your current session.
+
+```{r library_add_packages}
+# Load the packages with library()
+library("sf")
+library("tmap")
+library("spdep")
+library("sp")
+```
+
+## Malaria prevalence in Nigeria
+
+Use the [practical dataset](practical_datasets.zip) from Part I. Run the following code from the project folder or from the extracted `practical_datasets` folder. The two files share the same row order. Check the names before combining them because some LGAs share a name.
+
+```{r load-data}
+folder <- if (dir.exists("practical_datasets")) "practical_datasets" else "."
+NGA_states <- read_sf(file.path(folder, "NGA_State_boundaries.shp"))
+NGA_lga <- read_sf(file.path(folder, "NGA_LGA_boundaries.shp"))
+malaria <- read.csv(file.path(folder, "NGA_LGA_Malaria_Prevalence.csv"))
+stopifnot(identical(NGA_lga$LGAname, malaria$LGAname),
+          !anyNA(malaria$Mean_Pf_prevalence))
+NGA_Spatial_Data <- cbind(NGA_lga, malaria[, c("Mean_Pf_prevalence", "WHO_Pf_endemicity")])
+tmap_mode("plot")
+```
+
+### Global Moran's I
+
+Positive values of Moran’s I indicate that similar values tend to occur together. Negative values indicate that neighbours tend to differ. Under random allocation, the expected value is close to zero for this dataset.
+
+Start by examining the LGA boundaries.
+
+```{r show_areas_map1}
+# see spatial configuration of areas again
+tm_shape(NGA_Spatial_Data) + tm_polygons(fill_alpha = 0.1, col_alpha = 0.4)
+```
+
+Use `poly2nb()` to list each LGA’s neighbours. Under queen contiguity, polygons are neighbours if they share an edge or a corner.
+
+```{r generate_adjacency_matrix}
+adjacency_matrix_lga <- poly2nb(NGA_Spatial_Data, queen = TRUE)
+stopifnot(all(card(adjacency_matrix_lga) > 0))
+lapply(adjacency_matrix_lga[1:10], function(i) NGA_Spatial_Data$LGAname[i])
+
+```
+
+The output lists the neighbours of the first ten LGAs. With row-standardised weights (`style = "W"`), each neighbour of a given LGA receives equal weight. For example, if an LGA has four neighbours, each receives a weight of 0.25.
+
+```{r assign_weights_lga}
+lga_weights_list <- nb2listw(adjacency_matrix_lga, style='W')
+```
+
+Test for positive spatial autocorrelation across all LGAs.
+
+```{r global_moran_I_test}
+# global Moran's I test
+moran.test(NGA_Spatial_Data$Mean_Pf_prevalence, lga_weights_list)
+```
+
+Moran’s I is approximately **0.936**. To see how unusual this result is, randomly shuffle the prevalence estimates across the fixed polygons 1,000 times. Setting a seed makes the permutation test reproducible.
+
+```{r global_moran_I_mc_test}
+set.seed(2026)
+moran.mc(NGA_Spatial_Data$Mean_Pf_prevalence, lga_weights_list, nsim=1000)
+```
+
+The small permutation p-value provides evidence of positive spatial autocorrelation. Neighbouring LGAs tend to have similar prevalence estimates. The global statistic alone cannot tell us where those clusters occur.
+
+### Local Moran's I (or LISA)
+
+Local Moran’s I compares each LGA with its neighbours. A high-prevalence LGA surrounded by low-prevalence neighbours is a potential spatial outlier.
+
+```{r local_moran_I_test}
+# local Moran's I test
+local_moran_NGA_malaria <- localmoran(NGA_Spatial_Data$Mean_Pf_prevalence, lga_weights_list)
+```
+
+Use the four combinations below to interpret the local pattern.
+
+```{r echo=FALSE, out.width = "100%", fig.align='center', cache=TRUE,}
+knitr::include_graphics('images/day2/image12_conditions.png', error = FALSE) 
+```
+
+Standardise the prevalence estimates by subtracting their mean and dividing by their standard deviation. Positive scores indicate above-average prevalence.
+
+```{r scale_values}
+# rescale
+NGA_Spatial_Data$scale_prevalence <- as.numeric(scale(NGA_Spatial_Data$Mean_Pf_prevalence))
+```
+
+The spatial lag is the weighted mean of the standardised scores in neighbouring LGAs.
+
+```{r scale_lagged_values}
+# create a spatial lag variable 
+NGA_Spatial_Data$scale_lag_prevalence <- lag.listw(lga_weights_list, NGA_Spatial_Data$scale_prevalence)
+```
+
+The first letter describes the LGA and the second describes its neighbours. **HH** and **LL** indicate similar values. **HL** and **LH** indicate contrasting values.
+
+```{r local_moran_classification_hotspots}
+# MAP 1: VERSION WITH FULL CLUSTER HH, HL, LH, LL DETAILS
+# classification without significance value
+NGA_Spatial_Data$ClusterID <- NA
+NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence > 0 & NGA_Spatial_Data$scale_lag_prevalence > 0] <- 1
+NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence > 0 & NGA_Spatial_Data$scale_lag_prevalence < 0] <- 2
+NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence < 0 & NGA_Spatial_Data$scale_lag_prevalence > 0] <- 3
+NGA_Spatial_Data$ClusterID[NGA_Spatial_Data$scale_prevalence < 0 & NGA_Spatial_Data$scale_lag_prevalence < 0] <- 4
+```
+
+Now let's see how the clusters are arranged spatially.
+
+```{r map_hotspots}
+# MAP 1
+tm_shape(NGA_Spatial_Data) + 
+	tm_polygons(
+		fill = "ClusterID",
+		fill.scale = tm_scale_categorical(values = c("#f46d43", "#fee0d2", "#deebf7", "#3182bd"), 
+			labels = c("HH", "HL", "LH", "LL")),
+		fill.legend = tm_legend(title = "Malaria clusters", frame = FALSE, position = tm_pos_out()),
+		fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.5) +
+	tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
+	tm_polygons(fill_alpha = 0, col_alpha = 1, col = "black", lwd = 2) +
+	tm_compass(type = "arrow", position = c("left", "bottom")) +
+	tm_scalebar(position = c("right", "bottom"))
+```
+
+:::{.callout-important}
+Choose an HH area on the map. Its estimated prevalence and the average for its neighbours both exceed the mean across LGAs. This first map shows every classification before significance testing.
+:::
+
+Use the two-sided p-values from local Moran’s I to highlight areas with `p < 0.05`. These are exploratory results because the threshold is unadjusted for multiple testing.
+
+```{r local_moran_classification_significance}
+NGA_Spatial_Data$Sig_ID <- ifelse(local_moran_NGA_malaria[, 5] < 0.05,
+                                  NGA_Spatial_Data$ClusterID, 5)
+table(NGA_Spatial_Data$Sig_ID)
+
+```
+
+At this threshold, 143 LGAs fall in high–high clusters and 161 in low–low clusters. The other 471 appear in white. Neither outlier category meets the threshold.
+
+```{r map_significances}
+# MAP 2
+tm_shape(NGA_Spatial_Data) + 
+	tm_polygons(
+		fill = "Sig_ID",
+		fill.scale = tm_scale_categorical(values = c("#f46d43", "#3182bd", "white"), 
+			labels = c("HH", "LL", "Not Significant")),
+		fill.legend = tm_legend(title = "Significant clusters", frame = FALSE, position = tm_pos_out()),
+		fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.5) +
+	tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
+	tm_polygons(fill_alpha = 0, col_alpha = 1, col = "black", lwd = 2) +
+	tm_compass(type = "arrow", position = c("left", "bottom")) +
+	tm_scalebar(position = c("right", "bottom"))
+```
+
+## Data sources
+
+The practical uses [Malaria Atlas Project](https://malariaatlas.org/) prevalence estimates averaged over [GADM boundaries for Nigeria](https://gadm.org/download_country.html). The analysis describes patterns in modelled area averages. It cannot establish the cause of a cluster or identify individual cases.
+
+

@@ -1,0 +1,535 @@
+---
+title: "Part I: Basic Mapping in R"
+---
+
+## Introduction
+
+In this session, you will use RStudio to explore malaria prevalence across Nigeria and create your first maps in R.
+
+### Learning outcomes
+
+You will learn to run commands, organise data in a data frame, import a spreadsheet and shapefiles, and build static and interactive maps.
+
+### Becoming familiar with the panels in RStudio
+
+Open RStudio and locate the three panes shown below.
+
+```{r echo=FALSE, out.width = "100%", fig.align='center', cache=TRUE,}
+knitr::include_graphics('images/day1/image2_panels.png', error = FALSE) 
+```
+
+- **Panel 1 (Console)** runs R commands and displays the results.
+- **Panel 2 (Environment)** lists the objects in your current R session.
+- **Panel 3** includes tabs for browsing files, viewing plots, managing packages and reading help pages.
+
+Use the menu bar at the top to create, edit and save scripts.
+
+To open a new script, follow these steps.
+
+1. Select **File** in the menu bar.
+
+2. Choose **New File → R Script**. An untitled script opens in the source pane.
+
+### Using the R console as a calculator
+
+The `>` prompt indicates that R is ready for your next command.
+
+Try addition (`+`), subtraction (`-`), multiplication (`*`), division (`/`) and powers (`^`).
+
+Type `19 + 8` in the console and press **Enter**. You should see `27`. Try the remaining examples below.
+
+```{r use_as_calculator1}
+# Perform addition
+19+8
+
+# Perform subtraction
+20-89
+
+# Perform multiplication
+18*20
+
+# Perform division
+27/3
+
+# Raise 2 to the power of 8
+2^8
+
+# Perform complex sums
+(5*(170-3.405)/91)+1002
+```
+
+R also provides functions for transforming numbers.
+
+- `exp(x)` raises the constant e to the power x.
+- `log(x)` calculates the natural logarithm of x by default.
+
+Try both functions in the console.
+
+```{r, use_as_calculator2}
+# use exp() to apply an exponential to a value
+exp(5) 
+
+# Calculate the natural logarithm
+log(3)
+```
+
+### Creating objects and assigning values
+
+You can store a result in an object and use it again later.
+
+The assignment operator `<-` assigns the value on its right to the name on its left.
+
+For example, `x <- 5` stores the number 5 in `x`.
+
+To store text, use quotation marks, as in `y <- "Nigeria"`.
+
+Create four numeric objects and type each name to display its value.
+
+```{r assignment_operator1}
+# Create an object called 'a' and assign the value 17 to it
+a <- 17
+# Type the object 'a' in console as a command to return value 17
+a
+
+# Create an object called 'b' and assign the value 10 to it
+b <- 10
+# Type the object 'b' in console as a command to return value 10
+b
+
+# Create an object called 'c' and assign the value 9 to it
+c <- 9
+# Type the object 'c' in console as a command to return value 9
+c
+
+# Create an object called 'd' and assign the value 8 to it
+d <- 8
+# Type the object 'd' in console as a command to return value 8
+d
+```
+
+Find `a`, `b`, `c` and `d` in the Environment pane. Use them in the calculations below.
+
+```{r assignment_operator2}
+# type the following and return an answer
+(a + b + c + d)/5
+
+# type the following and return an answer
+(5*(a-c)/d)^2
+```
+
+Character strings hold text. Enclose each string in matching single or double quotation marks.
+
+```{r assignment_operator3}
+# Create an object called 'e' and assign the character string "RStudio"
+e <- "RStudio"
+# Type the object 'e' in the console as a command to return "RStudio"
+e
+
+# Create an object called 'f', assign character string "Hello world" 
+f <- "Hello world"
+
+# Type the object 'f' in the console as a command to return "Hello world"
+f
+
+# Create an object called 'g' and assign "Blade Runner is amazing"
+g <- "Blade Runner is amazing"
+# Type the object 'g' in the console to return the result
+g
+```
+
+Next, you will combine several values into a dataset.
+
+:::{.callout-important}
+**Save your work.** Write the remaining commands in an R script. Select a line and press Ctrl+Enter on Windows or Command+Enter on a Mac to run it.
+:::
+
+## Basics of managing data in RStudio
+
+### How do we enter data into RStudio?
+
+In R, you can build a table one column at a time.
+
+Each row in this example represents one person. Height is measured in metres and weight in kilograms.
+
+**id**|**name**|**height**|**weight**|**gender**
+------|------|------|------|------|
+1|Kofi|1.65|64.2|M
+2|Harry|1.77|80.3|M
+3|Huijun|1.70|58.7|F
+4|Fatima|1.68|75.0|F
+
+Use `c()` to combine the values in each column into a vector.
+
+Start with the four identification numbers in `id`.
+
+```{r build_dataframe_1}
+# Create 'id' vector object 
+id <- c(1, 2, 3, 4)
+
+# Type the vector object 'id' in console to see output
+id
+```
+
+Create the other four vectors in the same order so that each person’s measurements stay together.
+
+```{r build_dataframe_2}
+# Create 'name' vector object
+name <- c("Kofi", "Harry", "Huijun", "Fatima")
+
+# Create 'height' (in meters) vector object
+height <- c(1.65, 1.77, 1.70, 1.68)
+
+# Create 'weight' (in kg) vector object
+weight <- c(64.2, 80.3, 58.7, 75.0)
+
+# Create 'gender' vector object
+gender <- c("M", "M", "F", "F")
+```
+
+Combine the five vectors into a data frame using `data.frame()`.
+
+```{r build_dataframe_3}
+# Create a dataset (data frame)
+dataset <- data.frame(id, name, height, weight, gender)
+
+# Type the data frame object 'dataset' in console to see output
+dataset
+
+# Open the data viewer
+if (interactive()) View(dataset)
+```
+
+:::{.callout-note}
+The `id`, `height` and `weight` columns contain numbers. The `name` and `gender` columns contain text.
+:::
+
+### Calculating a new variable
+
+Use `$` to select a column by name. For example, `dataset$height` returns all four heights.
+
+```{r call_column}
+# to access height - you need to type 'dataset$height'
+dataset$height
+```
+
+Calculate body mass index (BMI) by dividing weight in kilograms by the square of height in metres.
+
+$$\mathrm{BMI} = \frac{\text{weight (kg)}}{\text{height (m)}^2}$$
+
+Store the result in a new column called `bmi`.
+
+```{r manipulate_column_1}
+# Calculate BMI for each row
+
+dataset$bmi <- dataset$weight/((dataset$height)^2)
+# View the data frame ‘dataset’ and you will see the new bmi variable inside
+if (interactive()) View(dataset)
+```
+
+You can also overwrite a column. Convert height to centimetres and weight to grams after calculating BMI. Run this conversion only once.
+
+```{r manipulate_column_2}
+# using $height and *100 
+dataset$height <- dataset$height*100
+# Convert kilograms to grams
+dataset$weight <- dataset$weight*1000
+# Inspect the updated values
+if (interactive()) View(dataset)
+```
+
+### Setting the working directory
+
+:::{.callout-important}
+[Download the practical dataset](practical_datasets.zip). Create a folder called **BISemWeb2026** on your desktop and extract the archive there. Check that **practical_datasets** contains the CSV file and both sets of shapefile components.
+:::
+
+The working directory is the folder where R looks for files when you supply only a filename. Use `getwd()` to check the current directory and `setwd()` to change it.
+
+Use the path to **practical_datasets** on your computer. Replace `accountName` in the examples with your username.
+
+**Windows**
+
+1. Open **BISemWeb2026** in File Explorer.
+2. Open **practical_datasets**.
+3. Click the address bar to display the full path.
+
+```{r echo=FALSE, out.width = "100%", fig.align='center', cache=TRUE,}
+knitr::include_graphics('images/day1/image_pathlocation_windows.PNG', error = FALSE) 
+```
+
+4. Copy the path and paste it between quotation marks in `setwd()`.
+5. Replace each backslash with a forward slash.
+
+```{r, eval=FALSE}
+# Set the working directory on Windows
+setwd("C:/Users/accountName/Desktop/BISemWeb2026/practical_datasets")
+```
+
+**macOS**
+
+1. In Finder, right-click **practical_datasets**.
+2. Hold down the **Option** key.
+
+```{r echo=FALSE, out.width = "100%", fig.align='center', cache=TRUE,}
+knitr::include_graphics('images/day1/image_pathlocation_mac.png', error = FALSE) 
+```
+
+3. Select **Copy “practical_datasets” as Pathname**.
+4. Paste the path between quotation marks in `setwd()` and run the command.
+
+```{r, eval=FALSE}
+# Set the working directory on macOS
+setwd("/Users/accountName/Desktop/BISemWeb2026/practical_datasets")
+```
+
+Run `list.files()` to check that R can see the files.
+
+### Importing a CSV file
+
+We will use three data sources.
+
+1. `NGA_LGA_Malaria_Prevalence.csv` contains 775 records. `LGAname` identifies each local government area (LGA) by name. `Mean_Pf_prevalence` gives estimated malaria prevalence as a proportion. The workshop codes `WHO_Pf_endemicity` as 1 (hypoendemic, up to 10%), 2 (mesoendemic, above 10% to 50%), 3 (hyperendemic, above 50% to 70%) or 4 (holoendemic, above 70%).
+
+2. `NGA_LGA_boundaries.shp` contains the LGA boundaries.
+
+3. `NGA_State_boundaries.shp` contains the state boundaries.
+
+Use `read.csv()` to import the malaria data into a data frame called `NGA_mal_prevalence`.
+
+```{r set_directory}
+#| include: false
+
+knitr::opts_knit$set(
+  root.dir = normalizePath("practical_datasets")
+)
+```
+
+```{r import_csv}
+# Import data using read.csv() function 
+NGA_mal_prevalence <- read.csv(file = "NGA_LGA_Malaria_Prevalence.csv")
+```
+
+:::{.callout-important}
+The `file` argument specifies the name or path of the CSV file. Include the extension and enclose the filename in quotation marks.
+:::
+
+Use `head()` to display the first ten rows in the console.
+
+```{r view_csv_header}
+# Show viewer the data set
+head(NGA_mal_prevalence, 10)
+```
+
+To open the full table in RStudio’s data viewer, use `View()`.
+
+```{r viewer_csv}
+# Show viewer the data set
+if (interactive()) View(NGA_mal_prevalence)
+```
+
+### How do we import a shapefile into RStudio?
+
+#### Installing R packages
+
+Packages extend the functions available in R.
+
+The `sf` package reads and manages spatial data. The `tmap` package creates thematic maps.
+
+Install each package once.
+
+```{r, eval=FALSE}
+install.packages("sf")
+install.packages("tmap")
+```
+
+Load both packages at the start of each new R session.
+
+```{r import_libraries}
+# Load the mapping packages
+library("sf")
+library("tmap")
+```
+
+#### Importing shapefiles with `read_sf()`
+
+A shapefile stores the geometry of features such as points, lines or polygons. Each polygon in the LGA layer represents an administrative area.
+
+:::{.callout-warning}
+Keep the `.shp`, `.shx`, `.dbf` and `.prj` files for each layer together. They store the geometry, index, attributes and coordinate reference system respectively.
+:::
+
+The two layers are listed below.
+
+1. `NGA_State_boundaries.shp` for states.
+2. `NGA_LGA_boundaries.shp` for LGAs.
+
+Read both layers into R.
+
+```{r import_shapefiles}
+# Add shapefiles
+NGA_states <- read_sf("NGA_State_boundaries.shp")
+NGA_lga <- read_sf("NGA_LGA_boundaries.shp")
+```
+
+#### Combining the boundaries and prevalence data
+
+The prevalence table and boundary layer came from the same ordered set of polygons.
+
+The table `NGA_mal_prevalence` contains estimates without geometry.
+
+The spatial object `NGA_lga` contains polygon geometry. Inspect its first 20 rows.
+
+```{r view_shp_header}
+head(NGA_lga, 20)
+```
+
+Some LGAs share a name. Joining by name alone would create extra rows for these areas.
+
+For these files, check that the names occur in precisely the same order before attaching the two columns.
+
+```{r merge_data}
+stopifnot(identical(NGA_lga$LGAname, NGA_mal_prevalence$LGAname))
+NGA_Spatial_Data <- cbind(NGA_lga, NGA_mal_prevalence[, c("Mean_Pf_prevalence", "WHO_Pf_endemicity")])
+# View the datasets
+if (interactive()) View(NGA_Spatial_Data)
+```
+
+:::{.callout-important}
+Keep both files in their original order. If you sort either table independently, reload both files before proceeding. For other datasets, use a unique identifier to join records.
+
+:::
+
+## Basic visualisation of spatial data in RStudio
+
+### Mapping with `tmap`
+
+Use these functions to build a map layer by layer.
+
+**Function** | **Purpose**
+------------ | ------------- 
+`tm_shape()` | Selects a spatial dataset.
+`tm_polygons()` | Draws polygons. Use `fill` to select a variable, `fill.scale` to set the colours and `fill.legend` to format the legend.
+`tm_layout()` | Controls the map frame, text and layout.
+`tm_compass()` | Adds a compass.
+`tm_scalebar()` | Adds a scale bar.
+
+#### Drawing LGA boundaries
+
+Pass the spatial object to `tm_shape()` and add `tm_polygons()` to draw the boundaries.
+
+```{r outline_NGA_LGA}
+# Draw the LGA polygons
+tm_shape(NGA_Spatial_Data) + tm_polygons()
+```
+
+:::{.callout-note}
+This first map uses the default styling.
+:::
+
+In `tm_polygons()`, `fill_alpha` controls the opacity of each polygon and `col_alpha` controls the opacity of its border. Both range from 0 (transparent) to 1 (opaque).
+
+```{r outline_NGA_LGA_cosmetics1}
+tm_shape(NGA_Spatial_Data) + tm_polygons(fill_alpha = 0.1, col_alpha = 0.4)
+```
+
+#### Adding state boundaries
+
+Add a second `tm_shape()` layer to draw the state boundaries over the LGAs.
+
+```{r outline_NGA_LGA_cosmetics2}
+# Adding another layer
+
+tm_shape(NGA_Spatial_Data) + 
+	tm_polygons(fill_alpha = 0.1, col_alpha = 0.4) +
+tm_shape(NGA_states) +
+	tm_polygons(fill_alpha = 0, col_alpha = 1, col = "black", lwd = 2)
+
+# Transparent fills keep the LGA boundaries visible beneath the thicker state borders.
+```
+
+
+#### Mapping malaria prevalence
+
+Use a continuous colour scale for `Mean_Pf_prevalence`. A value of 0.25 represents an estimated prevalence of 25%.
+
+
+```{r nga_lga_prevalence_map_cont}
+# full visualisation
+tm_shape(NGA_Spatial_Data) + 
+    tm_polygons(
+        fill = "Mean_Pf_prevalence",
+        fill.scale = tm_scale_continuous(values = "-brewer.rd_yl_bu"),
+        fill.legend = tm_legend(title = "Malaria prevalence (proportion)",
+          frame = FALSE, position = tm_pos_out("center", "bottom", pos.h = "center"), orientation = "landscape"),
+        fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.5) +
+tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
+    tm_polygons(fill_alpha = 0, col_alpha = 1, col = "black", lwd = 2) +
+tm_compass(type = "arrow", position = c("left", "bottom")) +
+tm_scalebar(position = c("right", "bottom")) +
+tm_layout(frame = FALSE)
+```
+
+In `tm_polygons()`, `fill` selects the variable. Use `tm_scale_continuous()` for a gradient and `tm_legend()` to position the legend.
+
+Run `cols4all::c4a_palettes()` to list the available colour palettes.
+
+
+Use `tm_compass()` and `tm_scalebar()` to help readers interpret direction and distance. To explore layout options, enter `?tm_layout` in the console.
+
+
+For endemicity categories, use `tm_scale_categorical()` to give each class a distinct colour.
+
+
+```{r nga_lga_prevalence_map_cat}
+
+tm_shape(NGA_Spatial_Data) +
+    tm_polygons(
+        fill = "WHO_Pf_endemicity", 
+        fill.scale = tm_scale_categorical(values = c("green", "yellow", "orange", "red"), labels = c("Hypoendemic: ≤10%", "Mesoendemic: 10-50%", "Hyperendemic: 50-70%", "Holoendemic: >70%")),
+        fill.legend = tm_legend(title = "WHO Endemicity Status", frame = FALSE, item.space = -0.1, position = tm_pos_out()),
+        fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.1) +
+tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
+  tm_polygons(fill_alpha = 0, col = "black") +
+tm_compass(type = "arrow", position = c("left", "bottom")) + 
+tm_scalebar(position = c("right", "bottom")) +
+tm_layout(frame = FALSE)
+```
+
+### Generating interactive maps
+
+Switch to interactive mode with `tmap_mode("view")`, then run the map code again. Zoom in to explore individual LGAs.
+
+```{r show_map_interactively_on}
+tmap_mode("view")
+```
+
+```{r show_map_again}
+tm_shape(NGA_Spatial_Data) +
+    tm_polygons(
+        fill = "WHO_Pf_endemicity", 
+        fill.scale = tm_scale_categorical(values = c("green", "yellow", "orange", "red"), labels = c("Hypoendemic: ≤10%", "Mesoendemic: 10-50%", "Hyperendemic: 50-70%", "Holoendemic: >70%")),
+        fill.legend = tm_legend(title = "WHO Endemicity Status", frame = FALSE, item.space = -0.1, position = tm_pos_out()),
+        fill_alpha = 1, col_alpha = 0.5, col = "black", lwd = 0.1) +
+tm_shape(NGA_states) + tm_text("Statenm", size = "AREA") +
+  tm_polygons(fill_alpha = 0, col = "black") +
+tm_compass(type = "arrow", position = c("left", "bottom")) + 
+tm_scalebar(position = c("right", "bottom")) +
+tm_layout(frame = FALSE)
+```
+
+Return to static maps before starting the next practical.
+
+```{r show_map_interactively_off}
+tmap_mode("plot")
+```
+
+In [Part II](04-morans_global_local.qmd), you will test whether neighbouring LGAs tend to have similar malaria prevalence.
+
+## Data Sources
+1. [World Health Organization malaria maps](https://apps.who.int/malaria/maps/threats/#/)
+2. [GADM administrative boundaries for Nigeria](https://gadm.org/download_country.html)
+3. [Malaria Atlas Project](https://malariaatlas.org/)
+
+:::{.callout-warning}
+The practical uses area-weighted averages of modelled malaria prevalence from the Malaria Atlas Project. Each value summarises the raster cells within an LGA.
+:::
